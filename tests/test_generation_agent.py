@@ -3,15 +3,15 @@ from pathlib import Path
 import shutil
 import unittest
 from parameterized import parameterized_class
+import ast
 
 from agentstack import frameworks, ValidationError
-from agentstack.tools import get_all_tools, ToolConfig
 from agentstack.generation.files import ConfigFile
 from agentstack.generation.agent_generation import add_agent
 
 BASE_PATH = Path(__file__).parent
 
-# TODO parameterize all tools
+
 @parameterized_class([
     {"framework": framework} for framework in frameworks.SUPPORTED_FRAMEWORKS
 ])
@@ -49,6 +49,8 @@ class TestGenerationAgent(unittest.TestCase):
         # agents.yaml is covered in test_agents_config.py
         # TODO framework-specific validation for code structure
         assert 'def test_agent_two' in entrypoint_src
+        # verify that the file's syntax is valid with ast
+        ast.parse(entrypoint_src)
 
     def test_add_agent_exists(self):
         with self.assertRaises(SystemExit) as context:
